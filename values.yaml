@@ -201,7 +201,7 @@ qeCIPipelines:
         aws:
       flavors:
         single:
-          clusterGroup: prod
+          clusterGroup: ci
       secrets:
         - saw-secret-values-file
 
