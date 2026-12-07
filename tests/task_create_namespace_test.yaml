@@ -1,0 +1,66 @@
+suite: Task create-namespace
+templates:
+  - templates/task-create-namespace.yaml
+release:
+  name: release-test
+tests:
+  - it: should render a Tekton Task
+    asserts:
+      - hasDocuments:
+          count: 1
+      - isKind:
+          of: Task
+      - equal:
+          path: apiVersion
+          value: tekton.dev/v1
+
+  - it: should use the correct name and namespace
+    asserts:
+      - equal:
+          path: metadata.name
+          value: create-namespace
+      - equal:
+          path: metadata.namespace
+          value: cluster-provisioning
+
+  - it: should use a custom pipelineNamespace
+    set:
+      pipelineNamespace: custom-ns
+    asserts:
+      - equal:
+          path: metadata.namespace
+          value: custom-ns
+
+  - it: should have a cluster-name parameter
+    asserts:
+      - equal:
+          path: spec.params[0].name
+          value: cluster-name
+      - equal:
+          path: spec.params[0].type
+          value: string
+
+  - it: should use the configured toolsImage
+    asserts:
+      - equal:
+          path: spec.steps[0].image
+          value: image-registry.openshift-image-registry.svc:5000/openshift/tools
+
+  - it: should use a custom toolsImage
+    set:
+      toolsImage: my-registry.example.com/tools:v2
+    asserts:
+      - equal:
+          path: spec.steps[0].image
+          value: my-registry.example.com/tools:v2
+
+  - it: should include standard labels
+    asserts:
+      - exists:
+          path: metadata.labels["helm.sh/chart"]
+      - equal:
+          path: metadata.labels["app.kubernetes.io/name"]
+          value: cluster-pipelines
+      - equal:
+          path: metadata.labels["app.kubernetes.io/instance"]
+          value: release-test
