@@ -1,7 +1,8 @@
 # https://hub.docker.com/r/helmunittest/helm-unittest/tags/
-# https://docs.redhat.com/en/documentation/red_hat_openshift_gitops/1.22/html/release_notes/gitops-release-notes#GitOps-compatibility-support-matrix_gitops-release-notes
-HELM_3_UNITTEST_IMAGE ?= docker.io/helmunittest/helm-unittest:3.19.0-1.0.3
-HELM_4_UNITTEST_IMAGE ?= docker.io/helmunittest/helm-unittest:4.2.4-1.2.1
+HELM_UNITTEST_REPO ?= docker.io/helmunittest/helm-unittest
+HELM_UNITTEST_HELM3 ?= $(HELM_UNITTEST_REPO):3.21.0-1.0.3
+HELM_UNITTEST_HELM4 ?= $(HELM_UNITTEST_REPO):4.3.2-1.3.0
+HELM_UNITTEST_LATEST ?= $(HELM_UNITTEST_REPO):latest
 HELM_DOCS_IMAGE ?= docker.io/jnorwood/helm-docs:latest
 
 PWD=$(shell pwd)
@@ -21,9 +22,11 @@ helm-lint: ## Runs helm lint against the chart
 	helm lint .
 
 .PHONY: helm-unittest unittest
-helm-unittest: ## Runs the helm unit tests
-	podman run $(PODMAN_ARGS) -v $(PWD):/apps:rw $(HELM_3_UNITTEST_IMAGE) .
-	podman run $(PODMAN_ARGS) -v $(PWD):/apps:rw $(HELM_4_UNITTEST_IMAGE) .
+helm-unittest: ## Runs the helm unit tests against helm-3, helm-4 and latest
+	@for image in $(HELM_UNITTEST_HELM3) $(HELM_UNITTEST_HELM4) $(HELM_UNITTEST_LATEST); do \
+		echo "=== Testing with $${image} ==="; \
+		podman run $(PODMAN_ARGS) -v $(PWD):/apps:rw $${image} . ; \
+	done
 
 unittest: helm-unittest ## Alias for helm-unittest
 
