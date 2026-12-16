@@ -1,0 +1,17 @@
+suite: Test secure-agent-workspace pipelines
+templates:
+  - templates/pipelines/standard-pipelines.yaml
+release:
+  name: release-test
+tests:
+  - it: should output correct amount of pipelines
+    documentSelector:
+      path: metadata.labels["pattern.name"]
+      value: secure-agent-workspace
+      matchMany: true
+    isKind:
+      of: Pipeline
+    asserts:
+      - hasDocuments:
+          count: 2 # (platform * versions * flavors)
+          filterAware: true
